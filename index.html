@@ -1,0 +1,112 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.1">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="it"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1">&lt;title&gt;Calendario Attività&lt;/title&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>body { font-family: sans-serif; padding: 20px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>table { border-collapse: collapse; width: 100%; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>td, th { border: 1px solid #ccc; padding: 10px; text-align: center; vertical-align: top; height: 80px; width: 14%; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>td { cursor: pointer; position: relative; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.attivita { display: block; background: #e0f7fa; margin: 2px 0; padding: 2px 4px; border-radius: 4px; font-size: 0.8em; }</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1">&lt;h1&gt;Calendario Attività&lt;/h1&gt;</p>
+<p class="p1">&lt;table id="calendario"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;thead&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;tr&gt;&lt;th&gt;Lun&lt;/th&gt;&lt;th&gt;Mar&lt;/th&gt;&lt;th&gt;Mer&lt;/th&gt;&lt;th&gt;Gio&lt;/th&gt;&lt;th&gt;Ven&lt;/th&gt;&lt;th&gt;Sab&lt;/th&gt;&lt;th&gt;Dom&lt;/th&gt;&lt;/tr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/thead&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;tbody id="bodyCal"&gt;&lt;/tbody&gt;</p>
+<p class="p1">&lt;/table&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">const scriptURL = "https://script.google.com/macros/s/AKfycbyqbOh3xU8ntdlJM9qXwzsjX5px16-ffzSIKeM997A3s4y86l_u7XU4d7p4cEe9t3rS/exec"; // metti qui l'URL dell'Apps Script</p>
+<p class="p1">const oggi = new Date();</p>
+<p class="p1">const anno = oggi.getFullYear();</p>
+<p class="p1">const mese = oggi.getMonth();</p>
+<p class="p2"><br></p>
+<p class="p1">// genera calendario base</p>
+<p class="p1">function generaCalendario(anno, mese) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const body = document.getElementById('bodyCal');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>body.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const primoGiorno = new Date(anno, mese, 1).getDay();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const giorniMese = new Date(anno, mese+1, 0).getDate();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let tr = document.createElement('tr');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let giornoSettimana = (primoGiorno===0?6:primoGiorno-1);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>for(let i=0;i&lt;giornoSettimana;i++){ tr.appendChild(document.createElement('td')); }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>for(let giorno=1; giorno&lt;=giorniMese; giorno++){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let td = document.createElement('td');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>td.dataset.giorno = giorno;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>td.innerHTML = `&lt;strong&gt;${giorno}&lt;/strong&gt;&lt;div class="attivita-contenitore"&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tr.appendChild(td);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(tr.children.length===7){ body.appendChild(tr); tr=document.createElement('tr'); }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(tr.children.length&gt;0) body.appendChild(tr);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// mostra le attività sul calendario</p>
+<p class="p1">function mostraAttivita(data) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>data.forEach(item =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const dt = new Date(item.Data);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(dt.getFullYear()===anno &amp;&amp; dt.getMonth()===mese){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const td = [...document.querySelectorAll('#bodyCal td')].find(td=&gt;td.dataset.giorno==dt.getDate());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(td){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const div = td.querySelector('.attivita-contenitore');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const span = document.createElement('span');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>span.className = 'attivita';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>span.textContent = item.Attività;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>div.appendChild(span);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// carica attività dal foglio</p>
+<p class="p1">function caricaAttivita() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>fetch(scriptURL + "?action=getAttivita")</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.then(res=&gt;res.json())</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.then(data=&gt;mostraAttivita(data))</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.catch(err=&gt;console.error("Errore caricamento attività:", err));</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// cliccando sul giorno aggiungi attività e invia al foglio</p>
+<p class="p1">document.getElementById('calendario').addEventListener('click', e=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const td = e.target.closest('td');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(td &amp;&amp; td.dataset.giorno){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const att = prompt("Inserisci attività:");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(att){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const div = td.querySelector('.attivita-contenitore');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const span = document.createElement('span');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>span.className = 'attivita';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>span.textContent = att;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>div.appendChild(span);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const dataStr = `${anno}-${mese+1}-${td.dataset.giorno}`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>fetch(scriptURL + `?action=addAttivita&amp;data=${encodeURIComponent(dataStr)}&amp;attivita=${encodeURIComponent(att)}`)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.catch(err=&gt;console.error("Errore invio attività:", err));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">generaCalendario(anno, mese);</p>
+<p class="p1">caricaAttivita();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
